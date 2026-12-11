@@ -20,7 +20,22 @@ const securityHeaders = [
 const nextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      {
+        // Card artwork is reused across readings. Cache it in the browser for
+        // one week to avoid downloading the same PNG on every visit.
+        // Use a new filename when replacing artwork to avoid stale images.
+        source: "/cards/:path*",
+        headers: [
+          ...securityHeaders,
+          {
+            key: "Cache-Control",
+            value: "public, max-age=604800, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      { source: "/:path*", headers: securityHeaders },
+    ];
   },
 };
 
